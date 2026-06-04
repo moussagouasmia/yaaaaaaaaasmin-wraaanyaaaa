@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قسم الطبخ - Hirfa dz</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --rose-gold: #c58d7e;
+            --soft-copper: #b57a6d;
+            --marble-cream: #f4e9e2;
+            --bg-gradient: linear-gradient(135deg, #fdf8f5 0%, #e9dcd3 100%);
+            --text-color: #5d443f;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        body {
+            margin: 0;
+            background-color: #dcdcdc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .mobile-frame {
+            width: 375px;
+            height: 780px;
+            background: var(--bg-gradient);
+            border: 12px solid #1a1a1a;
+            border-radius: 45px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .notch {
+            width: 160px;
+            height: 28px;
+            background: #1a1a1a;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-bottom-left-radius: 18px;
+            border-bottom-right-radius: 18px;
+            z-index: 100;
+        }
+
+        /* الرأس - الهوية الموحدة */
+        .app-header {
+            background: var(--rose-gold);
+            padding: 40px 20px 15px;
+            border-bottom-left-radius: 25px;
+            border-bottom-right-radius: 25px;
+            color: var(--white);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            font-size: 1.2rem;
+        }
+
+        .search-box {
+            background: var(--white);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            padding: 8px 15px;
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            width: 100%;
+            padding-right: 10px;
+            font-size: 0.85rem;
+        }
+
+        /* منطقة المحتوى القابلة للتمرير */
+        .scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            scrollbar-width: none;
+            padding-bottom: 80px; /* مساحة للنافبار */
+        }
+
+        .section-title {
+            color: var(--text-color);
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin: 15px 0;
+            display: block;
+            text-align: right;
+        }
+
+        /* شبكة أقسام الطبخ - بناءً على image_e9e6de.png */
+        .grid-cooking {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .cook-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .cook-circle {
+            width: 70px;
+            height: 70px;
+            background: var(--white);
+            border-radius: 50%;
+            border: 2px solid var(--rose-gold);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            color: var(--rose-gold);
+            font-size: 1.5rem;
+        }
+
+        .cook-item span {
+            font-size: 0.75rem;
+            color: var(--text-color);
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .empty-state {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            color: #999;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            border: 1px dashed var(--rose-gold);
+        }
+
+        /* شريط التنقل السفلي المدمج في الهيكل */
+        .bottom-navbar {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 65px;
+            background: var(--white);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid rgba(197, 141, 126, 0.2);
+            padding-bottom: 10px; /* لمراعاة انحناء الموبايل */
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #ccc;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .nav-item.active {
+            color: var(--rose-gold);
+        }
+
+        .nav-item i {
+            font-size: 1.2rem;
+            margin-bottom: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-frame">
+        <div class="notch"></div>
+        
+        <div class="app-header">
+            <div class="header-top">
+                <a href="provider.html" class="back-btn">→</a>
+                <span style="font-weight: 900; font-size: 1.1rem;">قسم الطبخ</span>
+                <i class="fas fa-bell"></i>
+            </div>
+            <div class="search-box">
+                <i class="fas fa-search" style="color: #ccc;"></i>
+                <input type="text" placeholder="ابحث عن وصفة، شيف...">
+            </div>
+        </div>
+
+        <div class="scroll-area">
+            <span class="section-title">أقسام الطبخ</span>
+            
+            <div class="grid-cooking">
+                <div class="cook-item">
+                    <div class="cook-circle"><i class="fas fa-utensils"></i></div>
+                    <span>أطباق تقليدية</span>
+                </div>
+                <div class="cook-item">
+                    <div class="cook-circle"><i class="fas fa-drumstick-bite"></i></div>
+                    <span>أطباق عصرية</span>
+                </div>
+                <div class="cook-item">
+                    <div class="cook-circle"><i class="fas fa-bread-slice"></i></div>
+                    <span>مملحات</span>
+                </div>
+                <div class="cook-item">
+                    <div class="cook-circle"><i class="fas fa-birthday-cake"></i></div>
+                    <span>حلويات</span>
+                </div>
+                <div class="cook-item">
+                    <div class="cook-circle"><i class="fas fa-coffee"></i></div>
+                    <span>مشروبات</span>
+                </div>
+                <div class="cook-item">
+                    <div class="cook-circle"><i class="fas fa-leaf"></i></div>
+                    <span>نظام غذائي صحي</span>
+                </div>
+            </div>
+
+            <span class="section-title">أحدث الوصفات</span>
+            <div class="empty-state">لا توجد وصفات متاحة حالياً.</div>
+
+            <span class="section-title">أحدث الدورات</span>
+            <div class="empty-state">لا توجد دورات متاحة حالياً.</div>
+        </div>
+
+        <!-- شريط التنقل السفلي - مدمج داخل الموبايل -->
+        <nav class="bottom-navbar">
+            <a href="provider.html" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>الرئيسية</span>
+            </a>
+            <a href="beauty.html" class="nav-item">
+                <i class="fas fa-magic"></i>
+                <span>تجميل</span>
+            </a>
+            <a href="cooking.html" class="nav-item active">
+                <i class="fas fa-utensils"></i>
+                <span>طبخ</span>
+            </a>
+            <a href="profile.html" class="nav-item">
+                <i class="fas fa-user"></i>
+                <span>حسابي</span>
+            </a>
+        </nav>
+    </div>
+
+</body>
+</html>

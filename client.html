@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - Hirfa dz</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --rose-gold: #c58d7e;
+            --soft-copper: #b57a6d;
+            --marble-cream: #f4e9e2;
+            --bg-gradient: linear-gradient(135deg, #fdf8f5 0%, #e9dcd3 100%);
+            --text-color: #5d443f;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        body {
+            margin: 0;
+            background-color: #dcdcdc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .mobile-frame {
+            width: 375px;
+            height: 780px;
+            background: var(--bg-gradient);
+            border: 12px solid #1a1a1a;
+            border-radius: 45px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        .notch {
+            width: 160px;
+            height: 28px;
+            background: #1a1a1a;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-bottom-left-radius: 18px;
+            border-bottom-right-radius: 18px;
+            z-index: 100;
+        }
+
+        /* القائمة الجانبية المدمجة */
+        .sidebar {
+            position: absolute;
+            top: 0;
+            right: -100%;
+            width: 80%;
+            height: 100%;
+            background: var(--white);
+            z-index: 90;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            padding: 60px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.active { right: 0; }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 10px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-item i { color: var(--rose-gold); width: 20px; }
+        .sidebar-item:hover { background: var(--marble-cream); }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            z-index: 80;
+            display: none;
+        }
+        .overlay.active { display: block; }
+
+        /* الهيدر */
+        .app-header {
+            background: var(--rose-gold);
+            padding: 40px 20px 15px;
+            border-bottom-left-radius: 25px;
+            border-bottom-right-radius: 25px;
+            color: var(--white);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .search-box {
+            background: var(--white);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            padding: 8px 15px;
+        }
+
+        .search-box input { border: none; outline: none; width: 100%; padding-right: 10px; }
+
+        /* الأقسام والصور التصاعدية */
+        .scroll-area {
+            height: calc(100% - 150px);
+            overflow-y: auto;
+            padding: 20px;
+            scrollbar-width: none;
+        }
+
+        /* تعديل الأقسام لتظهر تحت بعضها البعض عمودياً وتنزلق من اليسار */
+        .grid-categories {
+            display: flex;
+            flex-direction: column; /* ترتيب العناصر تحت بعضها البعض */
+            gap: 12px;
+            margin-bottom: 25px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 15px;
+            
+            /* حالات الإخفاء المبدئي والإنزلاق من اليسار */
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(-100%);
+            max-height: 0;
+            overflow: hidden;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease, max-height 0.5s ease, visibility 0.4s;
+        }
+
+        /* عند الضغط على الزر تظهر الأقسام عمودياً بكامل أناقتها */
+        .grid-categories.show-slider {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+            max-height: 800px; /* مساحة كافية لتمدد العناصر عمودياً */
+        }
+
+        /* تعديل تصميم الرابط ليتناسب مع المظهر العمودي */
+        .cat-link {
+            text-decoration: none;
+            display: flex;
+            flex-direction: row; /* جعل الصورة بجانب النص داخل السطر نفسه لشكل منسق وعمودي */
+            align-items: center;
+            gap: 15px;
+            padding: 8px 12px;
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            width: 100%;
+        }
+
+        .cat-link:hover {
+            background: var(--marble-cream);
+            transform: scale(1.02);
+        }
+
+        .cat-circle {
+            width: 50px; /* تعديل حجم الدائرة قليلاً ليناسب العرض السطري */
+            height: 50px;
+            background: var(--white);
+            border-radius: 50%;
+            border: 2px solid var(--rose-gold);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .cat-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+        .cat-link span { font-size: 0.9rem; color: var(--text-color); font-weight: 700; text-align: right; }
+
+        .section-title { color: var(--text-color); font-size: 1.1rem; font-weight: 800; margin: 15px 0; display: block; }
+
+        /* حاوية تدفع الزر المخصص إلى أقصى اليسار */
+        .header-categories-container {
+            display: flex;
+            justify-content: flex-end; 
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .toggle-slider-btn {
+            background: var(--rose-gold);
+            color: var(--white);
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(197, 141, 126, 0.3);
+        }
+
+        .toggle-slider-btn:hover {
+            background: var(--soft-copper);
+        }
+
+        .toggle-slider-btn i {
+            transition: transform 0.3s ease;
+        }
+
+        /* تدوير السهم لأسفل عند فتح القائمة العمودية */
+        .toggle-slider-btn.active i {
+            transform: rotate(-90deg);
+        }
+
+        /* التنسيق الجديد لشبكة الصور الملتصقة ومتوسطة الحجم */
+        .images-grid {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .images-grid img {
+            width: 50%;
+            display: block;
+            object-fit: cover;
+            height: 140px; /* تحديد الارتفاع ليعطي حجماً متوسطاً متناسقاً */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-frame">
+        <div class="notch"></div>
+        <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+        <div class="sidebar" id="sidebar">
+            <a href="profile.html" class="sidebar-item"><i class="fas fa-user-circle"></i> ملفي الشخصي</a>
+            <a href="favorites.html" class="sidebar-item"><i class="fas fa-heart"></i> المفضلة</a>
+            <a href="cart.html" class="sidebar-item"><i class="fas fa-shopping-cart"></i> سلة التسوق</a>
+            <a href="orders.html" class="sidebar-item"><i class="fas fa-box"></i> طلباتي</a>
+            <hr>
+            <a href="settings.html" class="sidebar-item"><i class="fas fa-cog"></i> الإعدادات</a>
+            <a href="contact.html" class="sidebar-item"><i class="fas fa-envelope"></i> اتصل بنا</a>
+            <a href="logout.html" class="sidebar-item" style="color: #d9534f;"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+        </div>
+
+        <div class="app-header">
+            <div class="header-top">
+                <a href="notifications.html" style="color: white;"><i class="fas fa-bell"></i></a>
+                <span style="font-weight: 900;">Hirfa dz</span>
+                <i class="fas fa-bars" onclick="toggleMenu()" style="cursor: pointer;"></i>
+            </div>
+            <div class="search-box">
+                <i class="fas fa-search" style="color: #ccc;"></i>
+                <input type="text" placeholder="ابحث عن خدمات...">
+            </div>
+        </div>
+
+        <div class="scroll-area">
+            <div class="header-categories-container">
+                <button class="toggle-slider-btn" id="triggerBtn" onclick="toggleCategoriesSlider()">
+                    الاقسام الرئيسية <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+            
+            <div class="grid-categories" id="categoriesSlider">
+                <a href="beauty.html" class="cat-link">
+                    <div class="cat-circle"><img src="3.jfif" alt="تجميل"></div>
+                    <span>تجميل</span>
+                </a>
+                <a href="cooking.html" class="cat-link">
+                    <div class="cat-circle"><img src="4.jfif" alt="طبخ"></div>
+                    <span>طبخ</span>
+                </a>
+                <a href="accessories.html" class="cat-link">
+                    <div class="cat-circle"><img src="5.jfif" alt="إكسسوارات"></div>
+                    <span>إكسسوارات</span>
+                </a>
+                <a href="fitness.html" class="cat-link">
+                    <div class="cat-circle"><img src="1.jfif" alt="لياقة"></div>
+                    <span>لياقة بدنية</span>
+                </a>
+                <a href="clothes.html" class="cat-link">
+                    <div class="cat-circle"><img src="7.jfif" alt="ملابس"></div>
+                    <span>الملابس</span>
+                </a>
+                <a href="courses.html" class="cat-link">
+                    <div class="cat-circle"><img src="2.jfif" alt="دورات"></div>
+                    <span>دورات</span>
+                </a>
+                <a href="jobs.html" class="cat-link">
+                    <div class="cat-circle"><img src="jobs.png" alt="عروض"></div>
+                    <span>عروض عمل</span>
+                </a>
+                <a href="events.html" class="cat-link">
+                    <div class="cat-circle"><img src="6.jfif" alt="مناسبات"></div>
+                    <span>مناسبات</span>
+                </a>
+            </div>
+
+            <div class="images-grid">
+                <img src="final1.jfif" alt="صورة 1">
+                <img src="final2.jfif" alt="صورة 2">
+                <img src="final3.jfif" alt="صورة 3">
+                <img src="final4.jfif" alt="صورة 4">
+                <img src="final5.jfif" alt="صورة 5">
+                <img src="final6.jfif" alt="صورة 6">
+                <img src="final7.jfif" alt="صورة 7">
+                <img src="final8.jfif" alt="صورة 8">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        // دالة إظهار وإخفاء شريط الأقسام العمودي من جهة اليسار
+        function toggleCategoriesSlider() {
+            const slider = document.getElementById('categoriesSlider');
+            const btn = document.getElementById('triggerBtn');
+            
+            slider.classList.toggle('show-slider');
+            btn.classList.toggle('active');
+        }
+    </script>
+</body>
+</html>

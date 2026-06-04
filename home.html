@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hirfa dz</title>
+    <style>
+        :root {
+            /* لوحة ألوان مستخرجة من image_1d2ad1.jpg و image_1d2ab3.jpg */
+            --rose-gold: #c58d7e;
+            --soft-copper: #b57a6d;
+            --marble-cream: #f4e9e2;
+            --bg-gradient: linear-gradient(135deg, #fdf8f5 0%, #e9dcd3 100%);
+            --text-color: #5d443f;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        body {
+            margin: 0;
+            background-color: #dcdcdc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* حاوية الهاتف بناءً على WhatsApp Image 2026-05-09 at 23.11.37.jpeg */
+        .mobile-frame {
+            width: 375px;
+            height: 780px;
+            background: var(--bg-gradient);
+            border: 12px solid #1a1a1a;
+            border-radius: 45px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Notch العلوي */
+        .notch {
+            width: 160px;
+            height: 28px;
+            background: #1a1a1a;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-bottom-left-radius: 18px;
+            border-bottom-right-radius: 18px;
+            z-index: 20;
+        }
+
+        /* اختيار اللغة */
+        .top-bar {
+            padding: 40px 20px 10px;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        #langSelect {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid var(--rose-gold);
+            color: var(--text-color);
+            padding: 6px 12px;
+            border-radius: 12px;
+            outline: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* الشعار الدائري مستوحى من image_1d2ad1.jpg */
+        .logo-container {
+            width: 190px;
+            height: 190px;
+            background: var(--white);
+            border: 6px solid var(--rose-gold);
+            border-radius: 50%;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 30px rgba(197, 141, 126, 0.2);
+            background-image: url('image_1d2ad1.jpg'); /* سيظهر شعارك هنا */
+            background-size: cover;
+            background-position: center;
+        }
+
+        h1 {
+            color: var(--rose-gold);
+            font-size: 2.5rem;
+            margin: 0;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+
+        p {
+            color: var(--text-color);
+            font-size: 1rem;
+            margin: 15px 0 50px;
+            opacity: 0.9;
+            padding: 0 15px;
+        }
+
+        /* منطقة الأزرار */
+        .action-area {
+            width: 100%;
+            padding: 0 25px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        .btn-primary {
+            background: var(--rose-gold);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--soft-copper);
+            transform: translateY(-3px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--rose-gold);
+            border: 2px solid var(--rose-gold);
+        }
+
+        .btn-outline:hover {
+            background: rgba(197, 141, 126, 0.1);
+            transform: translateY(-3px);
+        }
+
+        /* تعديلات الاتجاه */
+        html[lang="en"] .mobile-frame { direction: ltr; }
+        html[lang="en"] .top-bar { justify-content: flex-end; }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-frame">
+        <div class="notch"></div>
+        
+        <div class="top-bar">
+            <select id="langSelect" onchange="updateLanguage()">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+            </select>
+        </div>
+
+        <div class="main-content">
+            <div class="logo-container"></div>
+            <h1 id="appName">Hirfa dz</h1>
+            <p id="appDesc">منصتكم المتكاملة لبيع وكراء الملابس والدورات التدريبية في الجزائر.</p>
+
+            <div class="action-area">
+                <button onclick="location.href='login.html'" class="btn btn-primary" id="txtLogin">تسجيل الدخول</button>
+                <button onclick="location.href='signup.html'" class="btn btn-outline" id="txtSignup">إنشاء حساب</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dict = {
+            ar: {
+                name: "Hirfa dz",
+                desc: "منصتكم المتكاملة لبيع وكراء الملابس والدورات التدريبية في الجزائر.",
+                login: "تسجيل الدخول",
+                signup: "إنشاء حساب",
+                dir: "rtl"
+            },
+            en: {
+                name: "Hirfa dz",
+                desc: "Your comprehensive platform for selling and renting clothes and training courses in Algeria.",
+                login: "Login",
+                signup: "Create Account",
+                dir: "ltr"
+            },
+            fr: {
+                name: "Hirfa dz",
+                desc: "Votre plateforme complète pour la vente et la location de vêtements et de cours de formation en Algérie.",
+                login: "Connexion",
+                signup: "Créer un compte",
+                dir: "ltr"
+            }
+        };
+
+        function updateLanguage() {
+            const l = document.getElementById('langSelect').value;
+            const data = dict[l];
+
+            document.getElementById('appName').innerText = data.name;
+            document.getElementById('appDesc').innerText = data.desc;
+            document.getElementById('txtLogin').innerText = data.login;
+            document.getElementById('txtSignup').innerText = data.signup;
+            
+            document.documentElement.lang = l;
+            document.documentElement.dir = data.dir;
+        }
+    </script>
+</body>
+</html>
